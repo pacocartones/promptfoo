@@ -294,7 +294,7 @@ export class QuiverAiProvider implements ApiProvider {
         }
 
         if (!lastResp.ok) {
-          return await handleStreamingError(lastResp, abortSignal);
+          return await handleStreamingError(lastResp);
         }
 
         if (!lastResp.body) {
@@ -309,7 +309,7 @@ export class QuiverAiProvider implements ApiProvider {
       }
     }
 
-    return handleStreamingError(lastResp!, abortSignal);
+    return handleStreamingError(lastResp!);
   }
 }
 
@@ -327,15 +327,11 @@ async function isNonRetryable429(resp: Response): Promise<boolean> {
   }
 }
 
-async function handleStreamingError(
-  resp: Response,
-  abortSignal?: AbortSignal,
-): Promise<ProviderResponse> {
+async function handleStreamingError(resp: Response): Promise<ProviderResponse> {
   try {
     const errData = (await resp.json()) as QuiverAiErrorResponse;
     return { error: formatError(errData) };
   } catch {
-    abortSignal?.throwIfAborted();
     return { error: `QuiverAI API error: HTTP ${resp.status}` };
   }
 }
