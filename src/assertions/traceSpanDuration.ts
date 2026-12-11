@@ -24,6 +24,7 @@ function calculatePercentile(durations: number[], percentile: number): number {
 export const handleTraceSpanDuration = ({
   assertion,
   assertionValueContext,
+  inverse,
 }: AssertionParams): GradingResult => {
   if (!assertionValueContext.trace || !assertionValueContext.trace.spans) {
     throw new Error('No trace data available for trace-span-duration assertion');
@@ -52,8 +53,8 @@ export const handleTraceSpanDuration = ({
 
   if (matchingSpans.length === 0) {
     return {
-      pass: true,
-      score: 1,
+      pass: !inverse,
+      score: inverse ? 0 : 1,
       reason: withTraceAttributeFilterContext(
         `No spans found matching pattern "${pattern}" with complete timing data`,
         attributes,
@@ -108,9 +109,10 @@ export const handleTraceSpanDuration = ({
     }
   }
 
+  const passed = pass !== inverse;
   return {
-    pass,
-    score: pass ? 1 : 0,
+    pass: passed,
+    score: passed ? 1 : 0,
     reason: withTraceAttributeFilterContext(reason, attributes),
     assertion,
   };
