@@ -164,14 +164,13 @@ export class ElevenLabsTTSProvider implements ApiProvider {
   async callApi(
     prompt: string,
     _context?: CallApiContextParams,
-    options?: CallApiOptionsParams,
+    _options?: CallApiOptionsParams,
   ): Promise<ProviderResponse> {
     // Wait for advanced features initialization (voice design, remix, pronunciation)
     if (this.initPromise != null) {
       await this.initPromise;
       this.initPromise = null; // Only wait once
     }
-    options?.abortSignal?.throwIfAborted();
 
     const startTime = Date.now();
 
@@ -255,7 +254,6 @@ export class ElevenLabsTTSProvider implements ApiProvider {
 
       const response = await this.client.post<ArrayBuffer>(endpoint, requestBody, {
         headers,
-        signal: options?.abortSignal,
       });
 
       // Process audio
@@ -287,7 +285,6 @@ export class ElevenLabsTTSProvider implements ApiProvider {
 
       return this.buildResponse(ttsResponse, false, prompt.length, Date.now() - startTime);
     } catch (error) {
-      options?.abortSignal?.throwIfAborted();
       const errorMessage = error instanceof Error ? error.message : String(error);
       logger.error('[ElevenLabs TTS] API call failed', {
         error: errorMessage,
