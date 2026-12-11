@@ -255,7 +255,6 @@ export class ElevenLabsTTSProvider implements ApiProvider {
 
       const response = await this.client.post<ArrayBuffer>(endpoint, requestBody, {
         headers,
-        signal: options?.abortSignal,
       });
 
       // Process audio
