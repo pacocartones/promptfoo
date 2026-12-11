@@ -35,6 +35,16 @@ describe('trace-error-spans', () => {
     expect(result.reason).toContain('lookup (status: 2), op (Operation failed), cache and 5 more');
   });
 
+  it.each([
+    [{ max_count: 7 }, true],
+    [{ max_count: 8 }, false],
+    [{ pattern: 'missing.*' }, false],
+  ])('inverts the verdict for not-trace-error-spans with %j', async (value, pass) => {
+    const assertion = { type: 'not-trace-error-spans', value } as const;
+    const result = await runTraceAssertion(assertion, trace);
+    expect(result).toMatchObject({ pass, score: pass ? 1 : 0, assertion });
+  });
+
   it('defaults to zero tolerated errors', async () => {
     const result = await runTraceAssertion({ type, value: { pattern: 'lookup' } }, trace);
     expect(result).toMatchObject({

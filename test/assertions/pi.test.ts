@@ -49,3 +49,25 @@ it('sends the rendered Pi question and applies the configured threshold to its g
     assertion,
   });
 });
+
+it('inverts the Pi verdict and score for not-pi', async () => {
+  onTestFinished(mockProcessEnv({ WITHPI_API_KEY: 'fixture-key' }));
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(Response.json({ total_score: 0.6, question_scores: { accuracy: 0.4 } })),
+  );
+  const assertion = { type: 'not-pi', value: 'Is it wrong?', threshold: 0.75 } as const;
+  const result = await withCacheEnabled(false, () =>
+    runAssertion({
+      prompt: 'Capital of France?',
+      providerResponse: { output: 'Paris' },
+      assertion,
+      test: {},
+    }),
+  );
+
+  expect(result).toMatchObject({ pass: true, assertion });
+  expect(result.score).toBeCloseTo(0.4);
+});

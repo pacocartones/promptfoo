@@ -21,6 +21,18 @@ describe('trace-span-count', () => {
     expect(result.reason).not.toContain('db.query');
   });
 
+  it.each([
+    [{ min: 3 }, true],
+    [{ min: 2 }, false],
+  ])('inverts the verdict for not-trace-span-count with bounds %j', async (bounds, pass) => {
+    const assertion = {
+      type: 'not-trace-span-count',
+      value: { pattern: 'LLM.c?at', ...bounds },
+    } as const;
+    const result = await runTraceAssertion(assertion, trace);
+    expect(result).toMatchObject({ pass, score: pass ? 1 : 0, assertion });
+  });
+
   it('distinguishes an empty trace from an unavailable trace', async () => {
     const assertion = { type, value: { pattern: '*', max: 0 } } as const;
     expect(await runTraceAssertion(assertion, createTrace([]))).toMatchObject({

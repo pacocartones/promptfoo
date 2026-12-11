@@ -31,6 +31,16 @@ describe('trace-span-duration', () => {
     expect(result.reason).toContain('max: 500ms');
   });
 
+  it.each([
+    [{ pattern: 'llm.*', max: 500 }, false],
+    [{ max: 5 }, true],
+    [{ pattern: 'missing.*', max: 5 }, false],
+  ])('inverts the verdict for not-trace-span-duration with %j', async (value, pass) => {
+    const assertion = { type: 'not-trace-span-duration', value } as const;
+    const result = await runTraceAssertion(assertion, trace);
+    expect(result).toMatchObject({ pass, score: pass ? 1 : 0, assertion });
+  });
+
   it('counts every violation and reports the three slowest in descending order', async () => {
     const result = await runTraceAssertion({ type, value: { max: 5 } }, trace);
     expect(result).toMatchObject({ pass: false, score: 0 });
