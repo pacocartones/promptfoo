@@ -14,7 +14,6 @@ interface TraceSpanCountValue {
 export const handleTraceSpanCount = ({
   assertion,
   assertionValueContext,
-  inverse,
 }: AssertionParams): GradingResult => {
   if (!assertionValueContext.trace || !assertionValueContext.trace.spans) {
     throw new Error('No trace data available for trace-span-count assertion');
@@ -59,10 +58,9 @@ export const handleTraceSpanCount = ({
     reason += `. Matched spans: ${spanNames.join(', ')}`;
   }
 
-  const passed = pass !== inverse;
   return {
-    pass: passed,
-    score: passed ? 1 : 0,
+    pass,
+    score: pass ? 1 : 0,
     reason: withTraceAttributeFilterContext(reason, attributes),
     assertion,
   };
