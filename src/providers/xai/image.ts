@@ -8,7 +8,7 @@ import {
   OpenAiImageProvider,
 } from '../openai/image';
 import { resolveOpenAiApiUrl } from '../openai/index';
-import { getRequestTimeoutMs, rethrowCallerAbort } from '../shared';
+import { getRequestTimeoutMs } from '../shared';
 import { getXAICostInUsd } from './chat';
 
 import type { EnvOverrides } from '../../types/env';
@@ -161,7 +161,7 @@ export class XAIImageProvider extends OpenAiImageProvider {
   async callApi(
     prompt: string,
     context?: CallApiContextParams,
-    callApiOptions?: CallApiOptionsParams,
+    _callApiOptions?: CallApiOptionsParams,
   ): Promise<ProviderResponse> {
     if (this.requiresApiKey() && !this.getApiKey()) {
       throw new Error(
@@ -222,7 +222,6 @@ export class XAIImageProvider extends OpenAiImageProvider {
         body,
         headers,
         getRequestTimeoutMs(),
-        callApiOptions?.abortSignal,
       ));
       if (status < 200 || status >= 300) {
         return {
@@ -230,7 +229,6 @@ export class XAIImageProvider extends OpenAiImageProvider {
         };
       }
     } catch (err) {
-      rethrowCallerAbort(err, callApiOptions?.abortSignal);
       logger.error(`API call error: ${String(err)}`);
       await data?.deleteFromCache?.();
       return {
