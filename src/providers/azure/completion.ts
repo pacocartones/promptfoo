@@ -65,7 +65,6 @@ export class AzureCompletionProvider extends AzureGenericProvider {
             ...this.config.headers,
           },
           body: JSON.stringify(body),
-          ...(signal && { signal }),
         },
         getRequestTimeoutMs(),
         'json',
