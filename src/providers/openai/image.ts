@@ -2,7 +2,7 @@ import { type FetchWithCacheResult, fetchWithCache } from '../../cache';
 import logger from '../../logger';
 import { isSecretField, sanitizeUrl } from '../../util/sanitizer';
 import { ellipsize } from '../../util/text';
-import { getRequestTimeoutMs, rethrowCallerAbort } from '../shared';
+import { getRequestTimeoutMs } from '../shared';
 import { OpenAiGenericProvider } from '.';
 import { calculateOpenAIUsageCost } from './billing';
 import { type ImageEditOptions, validateImageEditConfig } from './imageEdit';
@@ -1027,7 +1027,6 @@ export class OpenAiImageProvider extends OpenAiGenericProvider {
         callApiOptions?.abortSignal,
       );
     } catch (err) {
-      rethrowCallerAbort(err, callApiOptions?.abortSignal);
       logger.error(`API call error: ${String(err)}`);
       return {
         error: `API call error: ${String(err)}`,
