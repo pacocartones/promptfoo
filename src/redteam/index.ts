@@ -343,14 +343,12 @@ export function resolvePluginConfig(config: Record<string, any> | undefined): Re
         throw new Error(`File not found: ${filePath}`);
       }
 
-      const contents = fs.readFileSync(filePath, 'utf8');
-      if (filePath.endsWith('.yaml') || filePath.endsWith('.yml')) {
-        config[key] = loadYaml(contents);
+      if (filePath.endsWith('.yaml')) {
+        config[key] = loadYaml(fs.readFileSync(filePath, 'utf8'));
       } else if (filePath.endsWith('.json')) {
-        // JSON.parse rejects a UTF-8 byte order mark, which some editors write.
-        config[key] = JSON.parse(contents.replace(/^\uFEFF/, ''));
+        config[key] = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       } else {
-        config[key] = contents;
+        config[key] = fs.readFileSync(filePath, 'utf8');
       }
     }
   }
