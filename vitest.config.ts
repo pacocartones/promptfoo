@@ -28,7 +28,7 @@ export default defineConfig({
     teardownTimeout: 10_000, // 10s for cleanup
 
     // Fail fast on first error in CI, continue locally for full picture
-    bail: process.env.CI ? 1 : 0,
+    bail: 0,
 
     // Coverage configuration
     coverage: {
