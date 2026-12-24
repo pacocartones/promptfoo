@@ -39,8 +39,9 @@ export function resolveOpenAiApiUrl(
   env?: EnvOverrides,
   defaultUrl = 'https://api.openai.com/v1',
 ): string {
+  // A trailing slash on the host would put `//v1` in the request path.
   if (config.apiHost) {
-    return `https://${config.apiHost}/v1`;
+    return `https://${config.apiHost.replace(/\/+$/, '')}/v1`;
   }
   if (config.apiBaseUrl) {
     return config.apiBaseUrl;
@@ -52,7 +53,7 @@ export function resolveOpenAiApiUrl(
   ]);
   return endpoint
     ? endpoint.name === 'OPENAI_API_HOST'
-      ? `https://${endpoint.value}/v1`
+      ? `https://${endpoint.value.replace(/\/+$/, '')}/v1`
       : endpoint.value
     : defaultUrl;
 }
