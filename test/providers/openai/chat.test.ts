@@ -1349,3 +1349,14 @@ it.each(['chat-latest', 'openai/chat-latest'])(
     expect(body).not.toHaveProperty('verbosity');
   },
 );
+
+describe('Chat API host', () => {
+  it.each([
+    ['config', { config: { apiHost: 'gateway.example.test/' } }],
+    ['OPENAI_API_HOST', { env: { OPENAI_API_HOST: 'gateway.example.test//' } }],
+  ])('drops trailing slashes from the %s host', async (_source, options) => {
+    reply(answer());
+    await new OpenAiChatCompletionProvider('gpt-4o-mini', options).callApi('Ready?');
+    expect(request().url).toBe('https://gateway.example.test/v1/chat/completions');
+  });
+});
